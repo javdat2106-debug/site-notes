@@ -1,0 +1,310 @@
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f3f4f7, #1b1d22);
+  --raised: light-dark(#ffffff, #282b32);
+  --ink: light-dark(#1d2129, #eceef2);
+  --muted: light-dark(#596170, #a0a8b5);
+  --line: light-dark(#d9dce3, #363a43);
+  --sheet: light-dark(#ffe58a, #55480f);
+  --fold: light-dark(#dba91c, #8a7223);
+  --sheet-ink: light-dark(#2b2408, #fbefc0);
+  --sheet-muted: light-dark(#6e5c14, #cdbb7c);
+  --accent: light-dark(#2747c7, #9db0ff);
+  --danger: light-dark(#b3261e, #ff9d94);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  width: 360px;
+  height: 430px;
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    14px/1.45 'Segoe UI Variable Text',
+    'Segoe UI',
+    system-ui,
+    sans-serif;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+h1,
+p,
+ul {
+  margin: 0;
+  padding: 0;
+}
+
+.tabs {
+  display: flex;
+  gap: 20px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.tabs button {
+  padding: 12px 0 10px;
+  border-bottom: 2px solid transparent;
+  color: var(--muted);
+}
+
+.tabs button:hover {
+  color: var(--ink);
+}
+
+.tabs button[aria-current='true'] {
+  border-color: var(--ink);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+#count {
+  font-weight: 400;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+#editor {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  padding: 14px 16px;
+}
+
+h1 {
+  overflow-wrap: anywhere;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+#site-name {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.meta {
+  min-height: 1.45em;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.meta[data-error='true'] {
+  color: var(--danger);
+}
+
+/* Лист с загнутым уголком: тот же мотив у иконки и карточки на странице. */
+.sheet {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  margin: 12px 0;
+  border-radius: 10px 10px 0;
+  background: linear-gradient(-45deg, transparent 16px, var(--sheet) 16.5px);
+}
+
+.sheet::after {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 23px;
+  height: 23px;
+  border-top-left-radius: 6px;
+  background: linear-gradient(-45deg, transparent 16px, var(--fold) 16.5px);
+  content: '';
+  pointer-events: none;
+}
+
+.sheet:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+textarea {
+  flex: 1;
+  width: 100%;
+  padding: 12px 14px 24px;
+  border: 0;
+  background: none;
+  color: var(--sheet-ink);
+  font-size: 15px;
+  line-height: 1.5;
+  resize: none;
+}
+
+/* Рамку фокуса рисует сам лист: она повторяет его скругления. */
+textarea:focus-visible {
+  outline: 0;
+}
+
+textarea::placeholder {
+  color: var(--sheet-muted);
+  opacity: 1;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 34px;
+}
+
+.switch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.switch input {
+  position: relative;
+  flex: none;
+  width: 34px;
+  height: 20px;
+  margin: 0;
+  border-radius: 10px;
+  background: var(--muted);
+  appearance: none;
+  cursor: pointer;
+}
+
+.switch input::after {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--bg);
+  content: '';
+  transition: translate 0.15s;
+}
+
+.switch input:checked {
+  background: var(--accent);
+}
+
+.switch input:checked::after {
+  translate: 14px;
+}
+
+.quiet {
+  padding: 6px 8px;
+  border-radius: 6px;
+  color: var(--accent);
+}
+
+.quiet:hover {
+  background: var(--line);
+}
+
+.quiet.danger {
+  margin-right: -8px;
+  color: var(--danger);
+}
+
+.empty {
+  margin: auto;
+  padding: 24px 32px;
+  text-align: center;
+}
+
+.empty p {
+  margin-top: 6px;
+  color: var(--muted);
+}
+
+#all {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+#list {
+  overflow-y: auto;
+  list-style: none;
+}
+
+#list li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-right: 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+#list li:hover {
+  background: var(--raised);
+}
+
+.row-main {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 8px 10px 16px;
+  text-align: left;
+}
+
+.row-main:focus-visible {
+  outline-offset: -2px;
+}
+
+.row-site,
+.row-text {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.row-site {
+  font-weight: 600;
+}
+
+.row-text {
+  color: var(--muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}

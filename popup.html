@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Заметки к сайтам</title>
+    <link rel="stylesheet" href="/src/popup/popup.css" />
+  </head>
+  <body>
+    <nav class="tabs" aria-label="Разделы">
+      <button type="button" id="tab-site">Этот сайт</button>
+      <button type="button" id="tab-all">Все заметки <span id="count"></span></button>
+    </nav>
+
+    <main>
+      <section id="editor" aria-labelledby="site-name" hidden>
+        <h1 id="site-name"></h1>
+        <p class="meta" id="status" role="status"></p>
+        <div class="sheet">
+          <textarea
+            id="text"
+            aria-labelledby="site-name"
+            placeholder="Что вспомнить, когда вернётесь сюда?"
+          ></textarea>
+        </div>
+        <div class="controls">
+          <label class="switch">
+            <input type="checkbox" id="show-on-page" role="switch" />
+            Показывать на странице
+          </label>
+          <button type="button" class="quiet danger" id="delete">Удалить</button>
+        </div>
+      </section>
+
+      <section id="unsupported" class="empty" hidden>
+        <h1>Здесь заметку не оставить</h1>
+        <p>Это служебная страница браузера. Откройте обычный сайт и нажмите на значок ещё раз.</p>
+      </section>
+
+      <section id="all" aria-label="Все заметки" hidden>
+        <ul id="list"></ul>
+        <div class="empty" id="list-empty" hidden>
+          <h1>Заметок пока нет</h1>
+          <p>Зайдите на сайт, нажмите на значок расширения и напишите первую.</p>
+        </div>
+      </section>
+    </main>
+
+    <template id="row">
+      <li>
+        <button type="button" class="row-main">
+          <span class="row-site"></span>
+          <span class="row-text"></span>
+        </button>
+        <button type="button" class="quiet row-open">Открыть</button>
+      </li>
+    </template>
+
+    <script type="module" src="/src/popup/main.ts"></script>
+  </body>
+</html>
