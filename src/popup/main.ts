@@ -1,6 +1,6 @@
 import { siteFromUrl, type Note, type Site } from '../shared/notes';
 import { readableHost } from '../shared/punycode';
-import { demoStore as store, demoUrl } from './demo';
+import { chromeStore } from '../shared/store';
 import { byId, within } from './dom';
 
 const tabSite = byId('tab-site', HTMLButtonElement);
@@ -18,7 +18,17 @@ const list = byId('list', HTMLElement);
 const listEmpty = byId('list-empty', HTMLElement);
 const rowTemplate = byId('row', HTMLTemplateElement);
 
-const currentSite = siteFromUrl(demoUrl());
+// Демо-данные нужны только для `npm run dev`, в сборку расширения они не попадают.
+const demo = import.meta.env.DEV ? await import('./demo') : null;
+const store = demo?.demoStore ?? chromeStore;
+
+async function currentUrl(): Promise<string | undefined> {
+  if (demo) return demo.demoUrl();
+  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  return tab?.url;
+}
+
+const currentSite = siteFromUrl(await currentUrl());
 let editedSite: Site | null = null;
 
 const time = new Intl.DateTimeFormat('ru', { hour: '2-digit', minute: '2-digit' });
@@ -133,7 +143,7 @@ text.addEventListener('input', () => {
   run(save);
 });
 showOnPage.addEventListener('change', () => {
-  run(save);
+  if (text.value.trim() !== '') run(save);
 });
 deleteButton.addEventListener('click', () => {
   run(deleteEdited);
