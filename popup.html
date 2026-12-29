@@ -38,13 +38,25 @@
       </section>
 
       <section id="all" aria-label="Все заметки" hidden>
+        <input
+          type="search"
+          id="search"
+          aria-label="Поиск по заметкам"
+          placeholder="Сайт или слово из заметки"
+        />
         <ul id="list"></ul>
+        <p class="empty" id="no-matches" role="status" hidden>Ничего не нашлось</p>
         <div class="empty" id="list-empty" hidden>
           <h1>Заметок пока нет</h1>
           <p>Зайдите на сайт, нажмите на значок расширения и напишите первую.</p>
         </div>
       </section>
     </main>
+
+    <div class="toast" id="toast" role="status">
+      <span id="toast-text"></span>
+      <button type="button" id="undo" hidden>Вернуть</button>
+    </div>
 
     <template id="row">
       <li>

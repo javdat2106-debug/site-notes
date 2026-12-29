@@ -15,6 +15,10 @@ const text = byId('text', HTMLTextAreaElement);
 const showOnPage = byId('show-on-page', HTMLInputElement);
 const deleteButton = byId('delete', HTMLButtonElement);
 const list = byId('list', HTMLElement);
+const search = byId('search', HTMLInputElement);
+const noMatches = byId('no-matches', HTMLElement);
+const toastText = byId('toast-text', HTMLElement);
+const undoButton = byId('undo', HTMLButtonElement);
 const listEmpty = byId('list-empty', HTMLElement);
 const rowTemplate = byId('row', HTMLTemplateElement);
 
@@ -30,6 +34,10 @@ async function currentUrl(): Promise<string | undefined> {
 
 const currentSite = siteFromUrl(await currentUrl());
 let editedSite: Site | null = null;
+let deletedNote: Note | null = null;
+let toastTimer: number | undefined;
+
+const TOAST_MS = 10_000;
 
 const time = new Intl.DateTimeFormat('ru', { hour: '2-digit', minute: '2-digit' });
 const day = new Intl.DateTimeFormat('ru', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -98,11 +106,26 @@ function createRow(note: Note): Node {
   return row;
 }
 
-async function openList(): Promise<void> {
+/** Регистр и «ё» при поиске не важны. */
+function normalize(value: string): string {
+  return value.toLocaleLowerCase('ru').replaceAll('ё', 'е');
+}
+
+async function renderList(): Promise<void> {
   const notes = await store.list();
-  notes.sort((a, b) => b.updatedAt - a.updatedAt);
-  list.replaceChildren(...notes.map(createRow));
+  const query = normalize(search.value.trim());
+  const matches = notes
+    .filter((note) => normalize(`${readableHost(note.key)}\n${note.text}`).includes(query))
+    .sort((a, b) => b.updatedAt - a.updatedAt);
+  list.replaceChildren(...matches.map(createRow));
+  list.hidden = matches.length === 0;
+  search.hidden = notes.length === 0;
   listEmpty.hidden = notes.length > 0;
+  noMatches.hidden = notes.length === 0 || matches.length > 0;
+}
+
+async function openList(): Promise<void> {
+  await renderList();
   showSection(all, tabAll);
 }
 
@@ -126,11 +149,38 @@ async function save(): Promise<void> {
   await updateCount();
 }
 
+function hideToast(): void {
+  clearTimeout(toastTimer);
+  deletedNote = null;
+  toastText.textContent = '';
+  undoButton.hidden = true;
+}
+
+function offerUndo(note: Note): void {
+  hideToast();
+  deletedNote = note;
+  toastText.textContent = `Удалена заметка для ${readableHost(note.key)}`;
+  undoButton.hidden = false;
+  toastTimer = window.setTimeout(hideToast, TOAST_MS);
+}
+
 async function deleteEdited(): Promise<void> {
-  if (!editedSite) return;
-  await store.remove(editedSite.key);
+  const note = editedSite && (await store.get(editedSite.key));
+  if (!note) return;
+  await store.remove(note.key);
   await updateCount();
-  await openEditor(editedSite);
+  if (note.key === currentSite?.key) await openCurrentSite();
+  else await openList();
+  offerUndo(note);
+}
+
+async function undoDelete(): Promise<void> {
+  if (!deletedNote) return;
+  const note = deletedNote;
+  await store.put(note);
+  hideToast();
+  await updateCount();
+  await openEditor(note);
 }
 
 tabSite.addEventListener('click', () => {
@@ -139,7 +189,15 @@ tabSite.addEventListener('click', () => {
 tabAll.addEventListener('click', () => {
   run(openList);
 });
+undoButton.addEventListener('click', () => {
+  run(undoDelete);
+});
+search.addEventListener('input', () => {
+  run(renderList);
+});
 text.addEventListener('input', () => {
+  // Новый текст важнее: отмена не должна затереть его старой заметкой.
+  hideToast();
   run(save);
 });
 showOnPage.addEventListener('change', () => {

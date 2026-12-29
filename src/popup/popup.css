@@ -259,7 +259,21 @@ textarea::placeholder {
   min-height: 0;
 }
 
+#search {
+  margin: 12px 16px;
+  padding: 7px 10px;
+  border: 1px solid var(--muted);
+  border-radius: 8px;
+  background: var(--raised);
+}
+
+#search::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
 #list {
+  border-top: 1px solid var(--line);
   overflow-y: auto;
   list-style: none;
 }
@@ -301,6 +315,45 @@ textarea::placeholder {
 
 .row-text {
   color: var(--muted);
+}
+
+.toast {
+  position: fixed;
+  right: 12px;
+  bottom: 12px;
+  left: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 8px 8px 14px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--bg);
+}
+
+/* Блок остаётся в разметке пустым, чтобы программа экранного доступа прочла сообщение. */
+.toast:has(#undo[hidden]) {
+  padding: 0;
+}
+
+#toast-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#undo {
+  flex: none;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+#undo:focus-visible {
+  outline-color: currentcolor;
 }
 
 @media (prefers-reduced-motion: reduce) {
